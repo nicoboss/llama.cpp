@@ -91,15 +91,11 @@ export const TOOL_GROUP_LABELS = {
 export const TOOL_SERVER_LABELS = {
 	[ToolSource.BROWSER]: 'Browser Tools',
 	[ToolSource.CUSTOM]: 'Custom Tools',
+	[ToolSource.MCP]: 'MCP Tools',
 	[ToolSource.SERVER]: 'Server Tools'
 } as const;
 
 export const TOOLTIP_DELAY_DURATION = 500;
-
-export const VIEWPORT_GUTTER = 8;
-export const MENU_OFFSET = 6;
-
-export const PROCESSING_INFO_TIMEOUT = 2000;
 
 /**
  * Statistics units labels
@@ -109,9 +105,6 @@ export const STATS_UNITS = {
 } as const;
 
 export const DEFAULT_MOBILE_BREAKPOINT = 768;
-
-/** Models listed per remote provider before the "+ X more" line; search covers the rest. */
-export const REMOTE_PROVIDER_MODEL_LIMIT = 12;
 
 /** Model rows mounted before the list scrolls; a local catalog can hold hundreds. */
 export const MODEL_ROW_WINDOW = 50;
