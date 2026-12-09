@@ -2,8 +2,11 @@
 	import { SearchInput } from '@ggml-org/llama-ui/app/forms';
 	import * as Dialog from '@ggml-org/llama-ui/ui/dialog';
 	import { ScrollArea } from '@ggml-org/llama-ui/ui/scroll-area';
-	import { MessageSquarePlus } from '@lucide/svelte';
 	import { UI_DATA_ATTRS } from '#lib/constants/index.ts';
+	import {
+		conversationLabel,
+		useConversationSearch
+	} from '#lib/hooks/use-conversation-search.svelte.ts';
 
 	interface Props {
 		conversations: DatabaseConversation[];
@@ -21,7 +24,7 @@
 		open = $bindable()
 	}: Props = $props();
 
-	let searchQuery = $state('');
+	const search = useConversationSearch(() => conversations);
 
 	function handleOpenChange(newOpen: boolean) {
 		if (!newOpen) {
@@ -29,13 +32,7 @@
 		}
 	}
 
-	let filteredConversations = $derived(
-		conversations.filter((conv) => {
-			const name = conv.name || 'Untitled conversation';
-
-			return name.toLowerCase().includes(searchQuery.toLowerCase());
-		})
-	);
+	let filteredConversations = $derived(search.filtered);
 </script>
 
 <Dialog.Root bind:open onOpenChange={handleOpenChange}>
@@ -44,11 +41,7 @@
 
 		<Dialog.Content class="z-1000001 max-w-2xl">
 			<Dialog.Header>
-				<Dialog.Title class="flex items-center gap-2">
-					<MessageSquarePlus class="h-5 w-5" />
-
-					Imported Conversations
-				</Dialog.Title>
+				<Dialog.Title>Imported Conversations</Dialog.Title>
 
 				<Dialog.Description>
 					{conversations.length} conversation{conversations.length === 1 ? '' : 's'} imported. Select
@@ -57,7 +50,7 @@
 			</Dialog.Header>
 
 			<div class="space-y-4">
-				<SearchInput bind:value={searchQuery} placeholder="Search conversations..." />
+				<SearchInput bind:value={search.query} placeholder="Search conversations..." />
 
 				<div class="overflow-hidden rounded-md border">
 					<ScrollArea class="h-100">
@@ -74,7 +67,7 @@
 								{#if filteredConversations.length === 0}
 									<tr>
 										<td class="p-8 text-center text-body-sm text-muted-foreground" colspan="2">
-											No conversations found matching "{searchQuery}"
+											No conversations found matching "{search.query}"
 										</td>
 									</tr>
 								{:else}
@@ -85,8 +78,8 @@
 											onclick={() => onOpen(conv)}
 										>
 											<td class="p-3 text-body-sm">
-												<div class="max-w-68 truncate" title={conv.name || 'Untitled conversation'}>
-													{conv.name || 'Untitled conversation'}
+												<div class="max-w-68 truncate" title={conversationLabel(conv)}>
+													{conversationLabel(conv)}
 												</div>
 											</td>
 
